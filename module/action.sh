@@ -1,7 +1,7 @@
 MODPATH="${0%/*}"
 
 # support launching WebUI from Magisk app then exit early
-if [ "$MMRL" != "true" ] && [[ -n "$MAGISKTMP" || "$TMPDIR" = *"magisk"* ]]; then
+if [ "$MMRL" != "true" ] && [[ -n "$MAGISKTMP" || "$TMPDIR" = *"magisk"* || "$_" = *"magisk"* ]]; then
     if pm path io.github.a13e300.ksuwebui >/dev/null 2>&1; then
         echo "- Launching WebUI in KsuWebUIStandalone ..."
         am start -n "io.github.a13e300.ksuwebui/.WebUIActivity" -e id "playintegrityfork"
