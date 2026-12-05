@@ -7,11 +7,16 @@ if [ "$MMRL" != "true" ] && [[ -n "$MAGISKTMP" || "$TMPDIR" = *"magisk"* || "$_"
         am start -n "io.github.a13e300.ksuwebui/.WebUIActivity" -e id "playintegrityfork"
         exit 0
     fi
+    if pm path scorpion.ksuwebui.sn >/dev/null 2>&1; then
+        echo "- Launching WebUI in KsuWebUI-SN ..."
+        am start -n "scorpion.ksuwebui.sn/.WebUIActivity" -e id "playintegrityfork"
+        exit 0
+    fi
     if pm path com.dergoogler.mmrl.wx >/dev/null 2>&1; then
         echo "- Launching WebUI in WebUI X ..."
         # v608 intent || v660 intent
         am start -n "com.dergoogler.mmrl.wx/.ui.webui.WebUIActivity" -e MODULE_ID "playintegrityfork" \
-            || am start -n "com.dergoogler.mmrl.wx/.ui.webui.activity.NewProcessWebUIActivity" -e MODULE_ID "playintegrityfork"
+            || am start -n "com.dergoogler.mmrl.wx/.ui.webui.activity.ExistingProcessWebUIActivity" -e MODULE_ID "playintegrityfork"
         exit 0
     fi
 fi
