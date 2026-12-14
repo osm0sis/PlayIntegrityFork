@@ -16,6 +16,7 @@ LIST=$MODPATH/app_replace_list.txt
 [ -f "$MODPATH/custom.app_replace_list.txt" ] && LIST=$MODPATH/custom.app_replace_list.txt
 for APP in $(grep -v '^#' $LIST); do
     if [ -e "$APP" ]; then
+        unset PREFIX APK PKGNAME HIDECFG
         case $APP in
             /system/*) ;;
             *) PREFIX=/system;;
@@ -90,6 +91,7 @@ if ! $SKIPPERSISTPROP; then
         persistprop persist.sys.pp.gms false
         persistprop persist.sys.pp.finsky false
     fi
-elif [ "$MODPATH/uninstall.sh" ]; then
+elif [ -f "$MODPATH/uninstall.sh" ]; then
     sh $MODPATH/uninstall.sh
+    rm -f $MODPATH/uninstall.sh
 fi
