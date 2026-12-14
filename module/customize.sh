@@ -26,7 +26,7 @@ if [ -d /data/adb/modules/playintegrityfork/system ]; then
 fi
 
 # Copy any supported custom files to updated module
-for FILE in custom.app_replace_list.txt custom.pif.json custom.pif.prop skipdelprop skipmatchdevice skippersistprop uninstall.sh; do
+for FILE in custom.app_replace_list.txt custom.pif.json custom.pif.prop skipaddprop skipdelprop skipmatchdevice skippersistprop uninstall.sh; do
     if [ -f "/data/adb/modules/playintegrityfork/$FILE" ]; then
         ui_print "- Restoring $FILE"
         cp -af /data/adb/modules/playintegrityfork/$FILE $MODPATH/$FILE
@@ -34,13 +34,13 @@ for FILE in custom.app_replace_list.txt custom.pif.json custom.pif.prop skipdelp
 done
 
 # Support upgrading from previous module ID
-if [ -f "/data/adb/modules/playintegrityfix/migrate.sh" ]; then
+if [ -f "/data/adb/modules/playintegrityfix/migrate.sh" -o -f /data/adb/modules/playintegrityfix/scripts-only-mode ]; then
     ui_print "! Migrating configuration to new playintegrityfork module ID"
     if [ -d /data/adb/modules/playintegrityfix/system ]; then
         ui_print "- Restoring disabled ROM apps configuration"
         cp -afL /data/adb/modules/playintegrityfix/system $MODPATH
     fi
-    for FILE in custom.app_replace_list.txt custom.pif.json custom.pif.prop skipdelprop skipmatchdevice skippersistprop uninstall.sh; do
+    for FILE in custom.app_replace_list.txt custom.pif.json custom.pif.prop skipaddprop skipdelprop skipmatchdevice skippersistprop uninstall.sh; do
         if [ -f "/data/adb/modules/playintegrityfix/$FILE" ]; then
             ui_print "- Restoring $FILE"
             cp -af /data/adb/modules/playintegrityfix/$FILE $MODPATH/$FILE
