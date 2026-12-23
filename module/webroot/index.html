@@ -5,30 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <meta name="color-scheme" content="dark light" />
 <link rel="stylesheet" type="text/css" href="/internal/insets.css" />
+<link rel="stylesheet" type="text/css" href="/internal/colors.css" />
 <title>Play Integrity Fork</title>
 <style>
   :root{
-    --bg:#000; --surface:#111114; --surface2:#1a1a20; --line:#26262e;
-    --text:#eaeaef; --muted:#9a9aa6; --accent:#4d9fff; --accent-soft:#7cc4ff;
-    --ok:#39d98a; --warn:#ffcc66; --err:#ff6b6b; --r:16px;
+    --top-inset:var(--window-inset-top,var(--safe-area-inset-top,env(safe-area-inset-top,0px)));
+    --bottom-inset:var(--window-inset-bottom,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));
+    --left-inset:var(--window-inset-left,var(--safe-area-inset-left,env(safe-area-inset-left,0px)));
+    --right-inset:var(--window-inset-right,var(--safe-area-inset-right,env(safe-area-inset-right,0px)));
+
+    /* Monet Material 3 tokens with dark fallbacks */
+    --bg:var(--background,var(--md-sys-color-background,#000));
+    --ui-surface:var(--surfaceContainer,var(--surfaceContainerLow,var(--md-sys-color-surface-container,#111114)));
+    --surface2:var(--surfaceContainerHigh,var(--surfaceVariant,var(--md-sys-color-surface-container-high,#1a1a20)));
+    --line:var(--outlineVariant,var(--md-sys-color-outline-variant,#26262e));
+    --text:var(--onSurface,var(--onBackground,var(--md-sys-color-on-surface,#eaeaef)));
+    --muted:var(--onSurfaceVariant,var(--md-sys-color-on-surface-variant,#9a9aa6));
+    --accent:var(--primary,var(--md-sys-color-primary,#4d9fff));
+    --on-accent:var(--onPrimary,var(--md-sys-color-on-primary,#03121f));
+    --accent-soft:var(--primary,var(--md-sys-color-primary,#7cc4ff));
+    --ok:#39d98a; --warn:#ffcc66; --err:var(--error,var(--md-sys-color-error,#ff6b6b)); --r:16px;
   }
 
-  /* system light, unless the user forced dark */
+  /* system light fallbacks (Monet still takes precedence if provided) */
   @media (prefers-color-scheme:light){
-    :root:not([data-theme="dark"]){ --bg:#f5f5f8; --surface:#fff; --surface2:#eeeef2; --line:#e3e3ea;
-      --text:#16161a; --muted:#65656f; --accent:#0a6cff; --accent-soft:#0a6cff; }
+    :root:not([data-theme]){
+      --bg:var(--background,var(--md-sys-color-background,#f5f5f8));
+      --ui-surface:var(--surfaceContainer,var(--surfaceContainerLow,var(--md-sys-color-surface-container,#fff)));
+      --surface2:var(--surfaceContainerHigh,var(--surfaceVariant,var(--md-sys-color-surface-container-high,#eeeef2)));
+      --line:var(--outlineVariant,var(--md-sys-color-outline-variant,#e3e3ea));
+      --text:var(--onSurface,var(--onBackground,var(--md-sys-color-on-surface,#16161a)));
+      --muted:var(--onSurfaceVariant,var(--md-sys-color-on-surface-variant,#65656f));
+      --accent:var(--primary,var(--md-sys-color-primary,#0a6cff));
+      --on-accent:var(--onPrimary,var(--md-sys-color-on-primary,#fff));
+      --accent-soft:var(--primary,var(--md-sys-color-primary,#0a6cff));
+      --ok:#1b8a5a; --warn:#b4690e; --err:var(--error,var(--md-sys-color-error,#c62828));
+    }
   }
 
-  /* manual override */
-  :root[data-theme="light"]{ --bg:#f5f5f8; --surface:#fff; --surface2:#eeeef2; --line:#e3e3ea;
-    --text:#16161a; --muted:#65656f; --accent:#0a6cff; --accent-soft:#0a6cff; }
+  /* manual overrides (bypass Monet tokens) */
+  :root[data-theme="dark"]{
+    --bg:#000; --ui-surface:#111114; --surface2:#1a1a20; --line:#26262e;
+    --text:#eaeaef; --muted:#9a9aa6; --accent:#4d9fff; --on-accent:#03121f;
+    --accent-soft:#7cc4ff; --ok:#39d98a; --warn:#ffcc66; --err:#ff6b6b;
+  }
+  :root[data-theme="light"]{
+    --bg:#f5f5f8; --ui-surface:#fff; --surface2:#eeeef2; --line:#e3e3ea;
+    --text:#16161a; --muted:#65656f; --accent:#0a6cff; --on-accent:#fff;
+    --accent-soft:#0a6cff; --ok:#1b8a5a; --warn:#b4690e; --err:#c62828;
+  }
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
     background:var(--bg); color:var(--text);
     font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif; line-height:1.45;
-    padding:calc(var(--safe-area-inset-top,0px) + 14px) 16px calc(var(--safe-area-inset-bottom,0px) + 24px);
-    box-sizing:border-box;
+    padding:calc(var(--top-inset) + 14px) calc(var(--right-inset) + 16px) calc(var(--bottom-inset) + 24px) calc(var(--left-inset) + 16px);
     -webkit-tap-highlight-color:transparent;
   }
   .wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
@@ -39,8 +70,9 @@
   .grow{flex:1}
   .ic{background:none;border:none;color:var(--muted);font-size:1.35rem;cursor:pointer;padding:6px;border-radius:10px}
   .ic:active{background:var(--surface2)}
+  .ic svg{width:20px;height:20px;display:block}
 
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .card{background:var(--ui-surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 
   /* status */
   .stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -56,14 +88,14 @@
   .seg{display:flex;background:var(--surface2);border-radius:12px;padding:4px;gap:4px}
   .seg button{flex:1;border:none;background:none;color:var(--muted);font-size:.9rem;font-weight:600;
     padding:11px;border-radius:9px;cursor:pointer;transition:.15s}
-  .seg button.on{background:var(--accent);color:#03121f}
+  .seg button.on{background:var(--accent);color:var(--on-accent)}
   .seg button:active{transform:scale(.98)}
   .hint{font-size:.75rem;color:var(--muted);margin:10px 2px 0}
   .util{display:flex;gap:10px;margin-top:14px}
   .util button{flex:1;background:var(--surface2);border:1px solid var(--line);color:var(--text);
     font-size:.84rem;font-weight:600;padding:10px;border-radius:11px;cursor:pointer}
   .util button:active{transform:scale(.98)}
-  .util button.primary{background:var(--accent);color:#03121f;border-color:var(--accent)}
+  .util button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
   button:disabled,select:disabled,input:disabled,input:disabled+i{opacity:.5;pointer-events:none}
 
   /* import */
@@ -88,9 +120,9 @@
   .sw{position:relative;width:46px;height:27px;flex:0 0 auto;cursor:pointer}
   .sw input{display:none}
   .sw i{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s}
-  .sw i::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s}
+  .sw i::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:var(--muted);transition:.2s}
   .sw input:checked + i{background:var(--accent)}
-  .sw input:checked + i::after{transform:translateX(19px)}
+  .sw input:checked + i::after{background:var(--on-accent);transform:translateX(19px)}
   .border-top{border-top:1px solid var(--line)}
   #verboseSelect{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:600;cursor:pointer;outline:none}
 
@@ -103,25 +135,27 @@
   #termExpand{display:none;background:none;border:none;color:var(--muted);font-size:1rem;line-height:1;cursor:pointer;padding:2px 6px;margin-right:4px;border-radius:8px}
   #termExpand:active{background:var(--surface2)}
   #outBox[open] #termExpand{display:inline-block}
-  #outCard.term-fs{position:fixed;inset:0;z-index:90;border-radius:0;border:none;padding:calc(var(--safe-area-inset-top,0px) + 14px) 16px calc(var(--safe-area-inset-bottom,0px) + 16px)}
+  #outCard.term-fs{position:fixed;inset:0;z-index:90;border-radius:0;border:none;padding:calc(var(--top-inset) + 14px) calc(var(--right-inset) + 16px) max(var(--bottom-inset),16px) calc(var(--left-inset) + 16px)}
   #outCard.term-fs #outBox[open]{display:flex;flex-direction:column;height:100%}
   #outCard.term-fs summary{flex:0 0 auto}
   #outCard.term-fs #outBox[open]::details-content{flex:1;min-height:0;display:flex;flex-direction:column}
   #outCard.term-fs #term{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;touch-action:auto;user-select:text}
   #outCard.term-fs .chev{display:none}
+  body.term-fs-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden;touch-action:none;overscroll-behavior:none}
   .spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;
     border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;margin-left:6px}
   @keyframes sp{to{transform:rotate(360deg)}}
 
   /* modal editor */
-  .modal-backdrop{position:fixed;top:0;left:0;right:0;height:100%;height:100dvh;background:rgba(0,0,0,.75);display:none;align-items:stretch;justify-content:center;padding:max(var(--safe-area-inset-top,0), 14px) 16px max(var(--safe-area-inset-bottom,0), 16px);z-index:100;overscroll-behavior:contain;touch-action:auto}
+  .modal-backdrop{position:fixed;top:0;left:0;right:0;height:100%;height:100dvh;background:rgba(0,0,0,.75);display:none;align-items:stretch;justify-content:center;padding:calc(var(--top-inset) + 14px) calc(var(--right-inset) + 16px) max(var(--bottom-inset),16px) calc(var(--left-inset) + 16px);z-index:100;overscroll-behavior:contain;touch-action:auto}
   .modal-backdrop.open{display:flex}
-  .modal-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);width:100%;max-width:600px;height:100%;max-height:100%;display:flex;flex-direction:column;padding:14px;touch-action:auto}
+  #editorModal.kbd-open{padding-bottom:16px}
+  .modal-card{background:var(--ui-surface);border:1px solid var(--line);border-radius:var(--r);width:100%;max-width:600px;height:100%;max-height:100%;display:flex;flex-direction:column;padding:14px;touch-action:auto}
   .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
   .modal-head .lbl{font-size:.78rem;font-weight:600;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--text)}
   .modal-area{user-select:text;flex:1;min-height:0;width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.45;resize:none;outline:none;white-space:pre;overflow:auto;overscroll-behavior:contain}
   #confirmModal{align-items:center}
-  .confirm-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);width:100%;max-width:340px;padding:16px;touch-action:auto}
+  .confirm-card{background:var(--ui-surface);border:1px solid var(--line);border-radius:var(--r);width:100%;max-width:340px;padding:16px;touch-action:auto}
   .confirm-msg{font-size:.92rem;color:var(--text);margin-bottom:14px}
 </style>
 </head>
@@ -135,7 +169,7 @@
       <div class="sub" id="ver"></div>
     </div>
     <div class="grow"></div>
-    <button class="ic" id="theme" title="Theme">☾</button>
+    <button class="ic" id="theme" title="Theme: Auto / Monet"></button>
     <button class="ic" id="refresh" title="Refresh">⟳</button>
   </header>
 
@@ -540,6 +574,7 @@ function syncEditorViewport() {
     editorKbdFallback = false;
   }
   const useFallback = editorKbdFallback && !hostResized;
+  modal.classList.toggle("kbd-open", hostResized);
   const targetH = Math.round(editorBaseH * (curW > curH ? 0.45 : 0.65));
   modal.style.top = (vv ? vv.offsetTop : 0) + "px";
   modal.style.height = curH + "px";
@@ -596,7 +631,7 @@ function closePropEditor() {
   editorKbdFallback = false;
   editorBtnDown = false;
   const modal = $("#editorModal");
-  modal.classList.remove("open");
+  modal.classList.remove("open","kbd-open");
   modal.style.top = "";
   modal.style.height = "";
   modal.style.paddingBottom = "";
@@ -632,17 +667,23 @@ $("#segRandom").onclick=()=>setMode("random");
 $("#generate").onclick=async()=>{const rand=$("#segRandom").classList.contains("on");await autoPif(rand?"random":"match");};
 $("#killPi").onclick=async()=>{busy(true);await refresh();$("#outBox").open=true;await killPi();busy(false);};
 $("#refresh").onclick=refresh;
+let termScrollY=0;
 function setTermFs(fs){
-  $("#outCard").classList.toggle("term-fs",fs);
+  const card=$("#outCard");
+  if(fs===card.classList.contains("term-fs"))return;
+  card.classList.toggle("term-fs",fs);
   $("#termExpand").textContent=fs?"✕":"⤢";
-  document.body.style.overflow=fs?"hidden":"";
   if(fs){
+    termScrollY=window.scrollY||document.documentElement.scrollTop||0;
+    document.body.style.top=`-${termScrollY}px`;
+    document.body.classList.add("term-fs-lock");
     $("#outBox").open=true;
-    requestAnimationFrame(()=>{
-      term.style.top=Math.ceil($("#outBox summary").getBoundingClientRect().bottom+12)+"px";
-      term.scrollTop=term.scrollHeight;
-    });
-  }else{term.style.top="";}
+    requestAnimationFrame(()=>{term.scrollTop=term.scrollHeight;});
+  }else{
+    document.body.classList.remove("term-fs-lock");
+    document.body.style.top="";
+    window.scrollTo(0,termScrollY);
+  }
 }
 $("#termExpand").onclick=(e)=>{e.preventDefault();e.stopPropagation();setTermFs(!$("#outCard").classList.contains("term-fs"));};
 $("#outBox").addEventListener("toggle",()=>{if(!$("#outBox").open&&$("#outCard").classList.contains("term-fs"))setTermFs(false);});
@@ -669,19 +710,33 @@ $("#skipPersistProp").onchange = async (e) => {
   toast("Reboot required to apply");
 };
 
-// theme: system by default, manual override persisted
-function curTheme(){
-  const t=document.documentElement.getAttribute("data-theme");
-  if(t)return t;
-  return (window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";
-}
+// theme: Monet/system by default, tri-state cycle (Monet -> Light -> Dark)
+const THEME_ICON={
+  monet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>',
+  light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+  dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+};
 function applyTheme(t){
-  const root=document.documentElement;
-  if(t==="light"||t==="dark")root.setAttribute("data-theme",t);else root.removeAttribute("data-theme");
-  $("#theme").textContent=curTheme()==="light"?"☀":"☾";
+  const root=document.documentElement,btn=$("#theme");
+  if(t==="light"||t==="dark"){
+    root.setAttribute("data-theme",t);
+    btn.innerHTML=THEME_ICON[t];
+    btn.title=t==="light"?"Theme: Light":"Theme: Dark";
+  }else{
+    root.removeAttribute("data-theme");
+    btn.innerHTML=THEME_ICON.monet;
+    btn.title="Theme: Auto / Monet";
+  }
 }
-try{applyTheme(localStorage.getItem("pif-theme"));}catch(e){applyTheme(null);}
-$("#theme").onclick=()=>{const n=curTheme()==="light"?"dark":"light";try{localStorage.setItem("pif-theme",n);}catch(e){}applyTheme(n);};
+let savedTheme=null;
+try{savedTheme=localStorage.getItem("pif-theme");}catch(e){}
+applyTheme(savedTheme==="light"||savedTheme==="dark"?savedTheme:null);
+$("#theme").onclick=()=>{
+  const cur=document.documentElement.getAttribute("data-theme");
+  const next=!cur?"light":cur==="light"?"dark":null;
+  try{if(next)localStorage.setItem("pif-theme",next);else localStorage.removeItem("pif-theme");}catch(e){}
+  applyTheme(next);
+};
 
 (async()=>{
   try{const v=await exec(`grep '^version=' ${MOD}/module.prop | cut -d= -f2`);if(v.stdout.trim())$("#ver").textContent=v.stdout.trim()+" · Settings";}catch(e){}
