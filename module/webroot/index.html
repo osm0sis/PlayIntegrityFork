@@ -302,7 +302,7 @@ function log(m,c){const atB=term.scrollHeight-term.scrollTop-term.clientHeight<4
 
 function exec(cmd,opts){
   return new Promise((res,rej)=>{
-    if(typeof ksu==="undefined"||!ksu.exec){rej(new Error("Root bridge (ksu.exec) unavailable"));return;}
+    if(typeof ksu==="undefined"||!ksu.exec){$("#outBox").open=true;rej(new Error("Root bridge (ksu.exec) unavailable"));return;}
     const cb="__cb_"+Date.now()+"_"+Math.floor(performance.now()*1000%1e6);
     window[cb]=(e,o,r)=>{delete window[cb];res({errno:Number(e)||0,stdout:o||"",stderr:r||""});};
     try{ksu.exec(cmd,JSON.stringify(opts||{}),cb);}catch(err){delete window[cb];rej(err);}
