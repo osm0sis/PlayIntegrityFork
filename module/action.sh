@@ -9,9 +9,10 @@ if [ "$MMRL" != "true" ] && [ "$STINGERLAB" != "true" ] && [[ -n "$MAGISKTMP" ||
     fi
     if pm path com.dergoogler.mmrl.wx >/dev/null 2>&1; then
         echo "- Launching WebUI in WebUI X ..."
-        # v608 intent || v660+ intent
+        # v608 intent || v660 intent || v690+ intent
         am start -n "com.dergoogler.mmrl.wx/.ui.webui.WebUIActivity" -e MODULE_ID "playintegrityfork" \
-            || am start -n "com.dergoogler.mmrl.wx/.ui.webui.activity.ExistingProcessWebUIActivity" -e MODULE_ID "playintegrityfork"
+            || am start -n "com.dergoogler.mmrl.wx/.ui.webui.activity.ExistingProcessWebUIActivity" -e MODULE_ID "playintegrityfork" \
+                || am start -n "com.dergoogler.mmrl.wx/.ui.webui.activity.WebUIActivity" -e MODULE_ID "playintegrityfork"
         exit 0
     fi
 fi
